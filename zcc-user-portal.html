@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZCC Event Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --zcc-green: #1a5c2e;
+      --zcc-green-mid: #22762f;
+      --zcc-green-light: #2e9c40;
+      --zcc-gold: #c8a227;
+      --zcc-gold-light: #f0c93a;
+      --zcc-gold-pale: #fdf4d0;
+      --zcc-dark: #0d2b17;
+      --zcc-cream: #fdf8ef;
+      --zcc-white: #ffffff;
+      --zcc-text: #1a1a1a;
+      --zcc-muted: #5a6e5e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--zcc-cream);
+      color: var(--zcc-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(26,92,46,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(200,162,39,0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── ZCC LOGO (SVG-based official-style badge) ── */
+    .zcc-logo {
+      width: 80px;
+      height: 80px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 16px rgba(0,0,0,0.3));
+    }
+    .zcc-logo-sm { width: 48px; height: 48px; }
+    .zcc-logo-lg { width: 120px; height: 120px; }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--zcc-dark) 0%, var(--zcc-green) 60%, var(--zcc-green-light) 100%);
+      color: var(--zcc-white);
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 10% 50%, rgba(200,162,39,0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 50%, rgba(200,162,39,0.15) 0%, transparent 40%);
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--zcc-gold), var(--zcc-gold-light), var(--zcc-gold));
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 24px 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(20px, 4vw, 30px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .header-text p {
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--zcc-gold-light);
+      margin-top: 6px;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      max-width: 900px;
+      margin: 32px auto 0;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      right: -50%;
+      height: 2px;
+      background: #ddd;
+      z-index: 0;
+      transition: background 0.4s;
+    }
+    .step.done:not(:last-child)::after,
+    .step.active:not(:last-child)::after {
+      background: var(--zcc-gold);
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      background: var(--zcc-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #aaa;
+      position: relative;
+      z-index: 1;
+      transition: all 0.4s;
+    }
+    .step.done .step-num { background: var(--zcc-gold); border-color: var(--zcc-gold); color: var(--zcc-dark); }
+    .step.done .step-num::after { content: '✓'; }
+    .step.done .step-num span { display: none; }
+    .step.active .step-num { background: var(--zcc-green); border-color: var(--zcc-green); color: var(--zcc-white); box-shadow: 0 0 0 4px rgba(26,92,46,0.2); }
+    .step-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #aaa;
+      text-align: center;
+    }
+    .step.active .step-label { color: var(--zcc-green); }
+    .step.done .step-label { color: var(--zcc-gold); }
+
+    main {
+      max-width: 700px;
+      margin: 40px auto 60px;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: var(--zcc-white);
+      border-radius: 16px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--zcc-green) 0%, var(--zcc-green-mid) 100%);
+      padding: 28px 36px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 3px solid var(--zcc-gold);
+    }
+    .card-header-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .card-header h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--zcc-white);
+      letter-spacing: 1px;
+    }
+    .card-header p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      margin-top: 3px;
+    }
+    .card-body { padding: 36px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--zcc-green);
+    }
+
+    input, select, textarea {
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      padding: 12px 16px;
+      border: 1.5px solid #e0e8e2;
+      border-radius: 8px;
+      background: #f8fdf9;
+      color: var(--zcc-text);
+      transition: all 0.2s;
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--zcc-green);
+      box-shadow: 0 0 0 3px rgba(26,92,46,0.12);
+      background: var(--zcc-white);
+    }
+    input.error, select.error {
+      border-color: #e53e3e;
+      background: #fff5f5;
+    }
+    .error-msg { font-size: 12px; color: #e53e3e; margin-top: 2px; }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231a5c2e' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 20px;
+    }
+    .section-divider::before, .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e0e8e2;
+    }
+    .section-divider span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--zcc-muted);
+    }
+
+    .btn-primary {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, var(--zcc-green), var(--zcc-green-light));
+      color: var(--zcc-white);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 24px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(26,92,46,0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26,92,46,0.45);
+    }
+    .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--zcc-gold), var(--zcc-gold-light));
+      color: var(--zcc-dark);
+      box-shadow: 0 4px 16px rgba(200,162,39,0.4);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--zcc-green);
+      border: 2px solid var(--zcc-green);
+      box-shadow: none;
+    }
+    .btn-row { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-row .btn-primary { margin-top: 0; }
+
+    .qr-wrapper { text-align: center; padding: 20px 0; }
+    .qr-box {
+      display: inline-block;
+      padding: 20px;
+      background: var(--zcc-white);
+      border: 3px solid var(--zcc-gold);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(200,162,39,0.2);
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .qr-box::before, .qr-box::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--zcc-green);
+      border-style: solid;
+    }
+    .qr-box::before { top: -3px; left: -3px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+    .qr-box::after { bottom: -3px; right: -3px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+    #qrcode canvas, #qrcode img { display: block; }
+    .qr-uid {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--zcc-muted);
+      margin-top: 8px;
+    }
+
+    .registration-info {
+      background: var(--zcc-gold-pale);
+      border: 1px solid rgba(200,162,39,0.3);
+      border-radius: 10px;
+      padding: 20px 24px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+    .registration-info h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      color: var(--zcc-green);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(200,162,39,0.25);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span:first-child {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--zcc-muted);
+    }
+    .info-row span:last-child {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--zcc-dark);
+      text-align: right;
+    }
+
+    .confirm-hero { text-align: center; padding: 20px 0 28px; }
+    .confirm-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--zcc-green), var(--zcc-green-light));
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(26,92,46,0.35);
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .confirm-hero h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--zcc-green);
+      margin-bottom: 8px;
+    }
+    .confirm-hero p {
+      color: var(--zcc-muted);
+      font-size: 15px;
+      max-width: 360px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .gold-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--zcc-gold), var(--zcc-gold-light));
+      color: var(--zcc-dark);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-top: 12px;
+    }
+    .note-box {
+      background: linear-gradient(135deg, rgba(26,92,46,0.04), rgba(200,162,39,0.04));
+      border-left: 4px solid var(--zcc-gold);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--zcc-muted);
+      line-height: 1.6;
+    }
+    .note-box strong { color: var(--zcc-green); }
+
+    .event-banner {
+      background: linear-gradient(135deg, var(--zcc-gold-pale), #fff8e6);
+      border: 1px solid rgba(200,162,39,0.35);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .event-banner-icon { font-size: 28px; flex-shrink: 0; }
+    .event-banner-text h4 {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--zcc-green);
+      margin-bottom: 2px;
+    }
+    .event-banner-text p { font-size: 13px; color: var(--zcc-muted); }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--zcc-muted);
+      letter-spacing: 1px;
+      position: relative;
+      z-index: 1;
+    }
+    footer span { color: var(--zcc-gold); font-weight: 700; }
+
+    .alert {
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert.show { display: block; animation: slideDown 0.3s ease; }
+    .alert-error { background: #fff5f5; color: #c53030; border-left: 4px solid #e53e3e; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: var(--zcc-white);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .admin-link {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(200, 162, 39, 0.15);
+      border: 1px solid rgba(200, 162, 39, 0.4);
+      color: var(--zcc-gold-light);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 20px;
+      transition: all 0.2s;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+    .admin-link:hover {
+      background: var(--zcc-gold);
+      border-color: var(--zcc-gold);
+      color: var(--zcc-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(200, 162, 39, 0.35);
+    }
+    .admin-link .lock-icon { font-size: 12px; }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .card-body { padding: 24px 20px; }
+      .card-header { padding: 20px 24px; }
+      .header-inner { padding: 24px 20px; flex-direction: column; text-align: center; }
+      .btn-row { flex-direction: column; }
+      .admin-link { top: 12px; right: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="/admin" class="admin-link" id="staffLoginLink" onclick="return openAdminPortal(event)">
+    <span class="lock-icon">🔒</span> Staff Login →
+  </a>
+  <div class="header-inner">
+    <!-- ZCC OFFICIAL-STYLE STAR LOGO -->
+    <svg class="zcc-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="ZCC Logo">
+      <!-- Outer dark ring -->
+      <circle cx="50" cy="50" r="48" fill="#0d2b17" stroke="#c8a227" stroke-width="2"/>
+      <!-- Inner gold ring -->
+      <circle cx="50" cy="50" r="42" fill="none" stroke="#c8a227" stroke-width="1.5"/>
+      <!-- 5-pointed star (ZCC hallmark) -->
+      <polygon points="50,14 58,38 83,38 63,53 71,78 50,63 29,78 37,53 17,38 42,38"
+               fill="#e8e8e8" stroke="#c8a227" stroke-width="1"/>
+      <!-- Center medallion -->
+      <circle cx="50" cy="50" r="8" fill="#0d2b17"/>
+      <!-- ZCC letters -->
+      <text x="50" y="54" text-anchor="middle" font-family="Cinzel, serif"
+            font-size="9" font-weight="900" fill="#c8a227" letter-spacing="0.5">ZCC</text>
+    </svg>
+    <div class="header-text">
+      <h1>Zion Christian Church</h1>
+      <p>Event Registration Portal</p>
+    </div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step active" id="step1">
+      <div class="step-num"><span>1</span></div>
+      <div class="step-label">Register</div>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-num"><span>2</span></div>
+      <div class="step-label">Your QR Code</div>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-num"><span>3</span></div>
+      <div class="step-label">Confirmed</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- SCREEN 1: REGISTRATION -->
+  <div class="screen active" id="screen-register">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">✍️</div>
+        <div>
+          <h2>Member Registration</h2>
+          <p>Fill in your details to register for the event</p>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <div class="alert alert-error" id="reg-error"></div>
+
+        <div class="event-banner" id="event-banner">
+          <div class="event-banner-icon">⛪</div>
+          <div class="event-banner-text">
+            <h4 id="event-name">Loading event...</h4>
+            <p id="event-details">Please wait</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" placeholder="e.g. Sipho" />
+            <span class="error-msg" id="err-firstName"></span>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Surname</label>
+            <input type="text" id="lastName" placeholder="e.g. Nkosi" />
+            <span class="error-msg" id="err-lastName"></span>
+          </div>
+          <div class="form-group">
+            <label for="idNumber">ID Number</label>
+            <input type="text" id="idNumber" placeholder="13-digit SA ID" maxlength="13" />
+            <span class="error-msg" id="err-idNumber"></span>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="e.g. 082 000 0000" />
+            <span class="error-msg" id="err-phone"></span>
+          </div>
+          <div class="form-group full">
+            <label for="email">Email Address (optional)</label>
+            <input type="email" id="email" placeholder="member@example.com" />
+          </div>
+
+          <div class="section-divider full"><span>Church Details</span></div>
+
+          <div class="form-group">
+            <label for="region">Region / Province</label>
+            <select id="region">
+              <option value="">Select Province</option>
+              <option>Gauteng</option>
+              <option>Limpopo</option>
+              <option>Mpumalanga</option>
+              <option>North West</option>
+              <option>KwaZulu-Natal</option>
+              <option>Western Cape</option>
+              <option>Eastern Cape</option>
+              <option>Northern Cape</option>
+              <option>Free State</option>
+              <option>International</option>
+            </select>
+            <span class="error-msg" id="err-region"></span>
+          </div>
+          <div class="form-group">
+            <label for="congregation">Congregation / Circuit</label>
+            <input type="text" id="congregation" placeholder="e.g. Soshanguve Circuit 4" />
+            <span class="error-msg" id="err-congregation"></span>
+          </div>
+          <div class="form-group full">
+            <label for="memberRole">Member Role</label>
+            <select id="memberRole">
+              <option value="">Select Role</option>
+              <option>General Member</option>
+              <option>Choir Member</option>
+              <option>Band Member</option>
+              <option>Youth Member</option>
+              <option>Women's League</option>
+              <option>Men's League</option>
+              <option>Deacon / Deaconess</option>
+              <option>Bishop / Overseer</option>
+              <option>Visiting Delegation</option>
+            </select>
+            <span class="error-msg" id="err-memberRole"></span>
+          </div>
+
+          <div class="section-divider full"><span>Attendance</span></div>
+
+          <div class="form-group full">
+            <label for="attendance">Days Attending</label>
+            <select id="attendance">
+              <option value="">Select attendance</option>
+              <option>Full event</option>
+              <option>Day visitor – Day 1</option>
+              <option>Day visitor – Day 2</option>
+              <option>Day visitor – Day 3</option>
+              <option>Day visitor – Day 4</option>
+            </select>
+            <span class="error-msg" id="err-attendance"></span>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-submit" onclick="submitRegistration()">
+          Register &amp; Generate QR Code →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: QR CODE -->
+  <div class="screen" id="screen-qr">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">🎫</div>
+        <div>
+          <h2>Your Event Pass</h2>
+          <p>Save or screenshot your QR code for entry</p>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <div class="registration-info">
+          <h4>Registration Summary</h4>
+          <div class="info-row"><span>Full Name</span><span id="summary-name">—</span></div>
+          <div class="info-row"><span>ID Number</span><span id="summary-id">—</span></div>
+          <div class="info-row"><span>Region</span><span id="summary-region">—</span></div>
+          <div class="info-row"><span>Congregation</span><span id="summary-congregation">—</span></div>
+          <div class="info-row"><span>Role</span><span id="summary-role">—</span></div>
+          <div class="info-row"><span>Attendance</span><span id="summary-attendance">—</span></div>
+        </div>
+
+        <div class="qr-wrapper">
+          <div class="qr-box"><div id="qrcode"></div></div>
+          <div class="qr-uid" id="reg-uid">—</div>
+        </div>
+
+        <div class="note-box">
+          <strong>📱 Important:</strong> Screenshot or save this QR code before proceeding.
+          It will be scanned at the entrance gate. Each code is unique and valid for one person only.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary btn-outline" onclick="downloadQR()">⬇ Download QR</button>
+          <button class="btn-primary btn-gold" onclick="goToConfirmation()">Confirm →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: CONFIRMATION -->
+  <div class="screen" id="screen-confirm">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">✅</div>
+        <div>
+          <h2>Registration Complete</h2>
+          <p>You are successfully registered</p>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <div class="confirm-hero">
+          <div class="confirm-icon">✝️</div>
+          <h3>Ke a leboga!</h3>
+          <p>Your registration has been confirmed. We look forward to welcoming you.</p>
+          <div class="gold-badge" id="confirm-uid">—</div>
+        </div>
+
+        <div class="registration-info">
+          <h4>Confirmation Details</h4>
+          <div class="info-row"><span>Member</span><span id="confirm-name">—</span></div>
+          <div class="info-row"><span>Event</span><span id="confirm-event">—</span></div>
+          <div class="info-row"><span>Venue</span><span id="confirm-venue">—</span></div>
+          <div class="info-row"><span>Attendance</span><span id="confirm-attendance">—</span></div>
+          <div class="info-row">
+            <span>Status</span>
+            <span style="color: var(--zcc-green); font-weight: 900;">✓ CONFIRMED</span>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>🙏 Please remember:</strong> Carry your QR code (screenshot or printout) to the event.
+          Members must arrive in proper ZCC uniform. Alcohol, weapons and pets are strictly prohibited on holy grounds.
+        </div>
+
+        <button class="btn-primary" onclick="registerAnother()">
+          Register Another Member
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>ZCC Event Registration Portal &nbsp;·&nbsp; <span>Zion Christian Church</span> &nbsp;·&nbsp; Pilot v1.0</p>
+</footer>
+
+<script>
+  let registrationData = {};
+  let currentEvent = {};
+
+  // ── Staff Login: route to admin portal whether served by Flask or opened as file ──
+  function openAdminPortal(event) {
+    event.preventDefault();
+
+    // If served over http(s), use the /admin route (Flask)
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      window.location.href = '/admin';
+      return false;
+    }
+
+    // If opened as a local file, try admin.html in the same directory
+    const currentPath = window.location.pathname;
+    const adminPath = currentPath.replace(/[^/\\]*$/, 'admin.html');
+    window.location.href = adminPath;
+    return false;
+  }
+
+  // ── Load active event on page load ──
+  async function loadEvent() {
+    try {
+      const res = await fetch('/api/events/active');
+      if (!res.ok) throw new Error('No event');
+      currentEvent = await res.json();
+      document.getElementById('event-name').textContent = currentEvent.name;
+      const startDate = new Date(currentEvent.start_date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' });
+      const endDate = new Date(currentEvent.end_date).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('event-details').textContent = `${currentEvent.venue} · ${startDate} – ${endDate}`;
+    } catch (e) {
+      document.getElementById('event-name').textContent = 'No active event';
+      document.getElementById('event-details').textContent = 'Please check back later';
+    }
+  }
+
+  function setStep(n) {
+    for (let i = 1; i <= 3; i++) {
+      const el = document.getElementById('step' + i);
+      el.classList.remove('active', 'done');
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    }
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('reg-error');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 6000);
+  }
+
+  function maskID(id) {
+    if (!id || id.length < 6) return id;
+    return id.substr(0, 3) + '****' + id.substr(-3);
+  }
+
+  function validate() {
+    const fields = [
+      { id: 'firstName', msg: 'First name is required' },
+      { id: 'lastName', msg: 'Surname is required' },
+      { id: 'idNumber', msg: 'Valid 13-digit ID required', check: v => /^\d{13}$/.test(v) },
+      { id: 'phone', msg: 'Phone number is required' },
+      { id: 'region', msg: 'Please select your province' },
+      { id: 'congregation', msg: 'Congregation is required' },
+      { id: 'memberRole', msg: 'Please select your role' },
+      { id: 'attendance', msg: 'Please select attendance' },
+    ];
+    let ok = true;
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const errEl = document.getElementById('err-' + f.id);
+      const val = el.value.trim();
+      const fail = f.check ? !f.check(val) : !val;
+      if (fail) {
+        el.classList.add('error');
+        if (errEl) errEl.textContent = f.msg;
+        ok = false;
+      } else {
+        el.classList.remove('error');
+        if (errEl) errEl.textContent = '';
+      }
+    });
+    return ok;
+  }
+
+  async function submitRegistration() {
+    if (!validate()) return;
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Processing...';
+
+    const payload = {
+      first_name: document.getElementById('firstName').value.trim(),
+      last_name: document.getElementById('lastName').value.trim(),
+      id_number: document.getElementById('idNumber').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      region: document.getElementById('region').value,
+      congregation: document.getElementById('congregation').value.trim(),
+      role: document.getElementById('memberRole').value,
+      attendance: document.getElementById('attendance').value,
+    };
+
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showError(data.error || 'Registration failed');
+        btn.disabled = false;
+        btn.innerHTML = 'Register &amp; Generate QR Code →';
+        return;
+      }
+
+      registrationData = data.registration;
+      const fullName = registrationData.first_name + ' ' + registrationData.last_name;
+
+      document.getElementById('summary-name').textContent = fullName;
+      document.getElementById('summary-id').textContent = maskID(registrationData.id_number);
+      document.getElementById('summary-region').textContent = registrationData.region;
+      document.getElementById('summary-congregation').textContent = registrationData.congregation;
+      document.getElementById('summary-role').textContent = registrationData.role;
+      document.getElementById('summary-attendance').textContent = registrationData.attendance;
+      document.getElementById('reg-uid').textContent = registrationData.uid;
+
+      // Generate QR code with the UID (scanner will look up the full record)
+      document.getElementById('qrcode').innerHTML = '';
+      new QRCode(document.getElementById('qrcode'), {
+        text: registrationData.uid,
+        width: 220, height: 220,
+        colorDark: '#0d2b17',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      setStep(2);
+      showScreen('screen-qr');
+    } catch (err) {
+      showError('Network error. Please try again.');
+      btn.disabled = false;
+      btn.innerHTML = 'Register &amp; Generate QR Code →';
+    }
+  }
+
+  function downloadQR() {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.download = registrationData.uid + '.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  }
+
+  function goToConfirmation() {
+    const fullName = registrationData.first_name + ' ' + registrationData.last_name;
+    document.getElementById('confirm-uid').textContent = registrationData.uid;
+    document.getElementById('confirm-name').textContent = fullName;
+    document.getElementById('confirm-event').textContent = currentEvent.name || '—';
+    document.getElementById('confirm-venue').textContent = currentEvent.venue || '—';
+    document.getElementById('confirm-attendance').textContent = registrationData.attendance;
+    setStep(3);
+    showScreen('screen-confirm');
+  }
+
+  function registerAnother() {
+    ['firstName','lastName','idNumber','phone','email','region','congregation','memberRole','attendance'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.classList.remove('error');
+    });
+    document.querySelectorAll('.error-msg').forEach(e => e.textContent = '');
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = false;
+    btn.innerHTML = 'Register &amp; Generate QR Code →';
+    registrationData = {};
+    setStep(1);
+    showScreen('screen-register');
+  }
+
+  // Initialize
+  loadEvent();
+</script>
+</body>
+</html>
